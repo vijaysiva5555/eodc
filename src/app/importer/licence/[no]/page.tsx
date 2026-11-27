@@ -36,7 +36,7 @@ export default async function ImporterLicence({ params }: { params: { no: string
             <div className="actions" style={{ marginTop: 8 }}>
               {l.scheme === 'EPCG' && <Link className="btn" href={`${base}/ic`}>Installation certificate</Link>}
               <Link className="btn" href={`${base}/eodc`}>EODC</Link>
-              <Link className="btn" href={`${base}/dl`}>Reply to deficiency letter</Link>
+              <Link className="btn" href={`${base}/dl`}>Deficiency letter</Link>
               <Link className="btn ghost" href={`${base}/ms`}>Other document</Link>
             </div></>}
           <p className="note">Files: {l.attachments.map((a: any, i: number) => <span key={i}>{i > 0 && ' · '}<a href={`/api/files?p=${encodeURIComponent(a.path)}`} target="_blank">{a.docType === 'DGFT licence' ? 'Licence' : a.docType}.pdf</a></span>)}</p>

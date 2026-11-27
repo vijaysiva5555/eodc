@@ -10,7 +10,7 @@ const CONFIG: Record<string, { title: string; fields: Field[]; fileLabel: string
     { key: 'certDate', label: 'Certificate date', type: 'date', required: true }] },
   eodc: { title: 'EODC', fileLabel: 'Upload EODC (include the bond cancellation request in the same PDF)', fields: [
     { key: 'eodcNo', label: 'EODC no. (DGFT)', required: true }, { key: 'eodcDate', label: 'EODC date', type: 'date', required: true }] },
-  dl: { title: 'Reply to deficiency letter', fileLabel: 'Upload reply', fields: [
+  dl: { title: 'Deficiency letter', fileLabel: 'Upload reply', fields: [
     { key: 'dlRef', label: 'Deficiency letter no.', required: true }, { key: 'dlDate', label: 'Deficiency letter date', type: 'date' },
     { key: 'remarks', label: 'Remarks', type: 'textarea' }] },
   ms: { title: 'Other document', fileLabel: 'Upload document', fields: [
