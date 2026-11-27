@@ -16,7 +16,13 @@ export default function AlertsTable({ tab, columns, rows }: { tab: string; colum
   const licences = () => [...new Set(sel.map((k) => k.split('#')[0]))];
   async function act(action: 'reminder' | 'flag_scn') {
     setErr(''); setMsg('');
-    try { const j = await send('/api/officer/alerts/action', JSON.stringify({ licenceNos: licences(), action })); setMsg(`${j.updated} licence${j.updated === 1 ? '' : 's'} updated`); setSel([]); router.refresh(); } catch (x) { setErr((x as Error).message); }
+    try {
+      const j = await send('/api/officer/alerts/action', JSON.stringify({ licenceNos: licences(), action, tab }));
+      const n = `${j.updated} licence${j.updated === 1 ? '' : 's'}`;
+      setMsg(action !== 'reminder' ? `${n} updated`
+        : `Reminder sent for ${n}: posted to the importer's Messages on the portal${j.emailed ? `, e-mailed to ${j.emailed}` : ''}.${!j.mailConfigured ? ' E-mail is not set up yet, so no e-mail was sent.' : j.emailed < j.updated ? ` E-mail failed for ${j.updated - j.emailed}.` : ''}`);
+      setSel([]); router.refresh();
+    } catch (x) { setErr((x as Error).message); }
   }
   const num = (c: string) => /₹|Days/.test(c);
   return (

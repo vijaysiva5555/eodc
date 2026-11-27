@@ -23,6 +23,7 @@ const Attachment = new Schema({
 const Letter = new Schema({ // Alerts and simple notices uploaded by officers
   kind: { type: String, enum: ['alert', 'notice'] },
   title: String, letterNo: String, date: Date, path: String, uploadedBy: String, system: Boolean,
+  body: String, // text of a system-generated notice (reminders), shown to the importer and officer
 }, { _id: false });
 
 const Adjudication = new Schema({

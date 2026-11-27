@@ -62,7 +62,7 @@ Every uploaded PDF (licence, e-Bond, e-BG, party submissions and replies, alert/
 
 ## Before production
 - Rotate the MongoDB root password; create an app user limited to the `eodc` database; restrict network access.
-- Replace the OTP and e-mail stubs (`src/lib/otp.ts`, `src/lib/notify.ts`) with real gateways.
+- Replace the OTP stub (`src/lib/otp.ts`) with a real SMS/e-mail gateway. E-mail (`src/lib/notify.ts`) is sent over SMTP once `SMTP_HOST` and the other SMTP settings in `.env.example` are set.
 - Uploads are in S3 (see File storage). Add an S3 lifecycle rule that deletes `<prefix>/tmp/` objects after 1 day: they are OCR uploads that were never saved.
 - Add rate limiting on login; set a strong SESSION_SECRET.
 - User management: temporary password shown once, forced change at first login; edit designation, deactivate (immediate), reset password, unlock. Five wrong passwords lock an account for 15 minutes. Users are never deleted.
@@ -83,3 +83,5 @@ It prints a temporary password once; the super admin must set a new one at first
 
 The Activity log records logins (and failed logins and lockouts), logouts, importer registration, OTP logins, submissions and query replies, licence adds and corrections, bond/BG adds, letter uploads, adjudication steps, inbox assignments, actions and queries, alert actions, and user and password changes.
 - Role rules: all non-admin officers currently have the same rights. The deck does not say what Superintendent and DA may each do.
+
+**Reminder notices.** "Send reminder notice" on an alert tab writes a notice that says what is due (IC overdue, EODC not received, BG expiring, EO block due). The notice is saved on the licence (Alerts and notices tab, for the officer and the importer), posted to the licence's Messages (so the importer sees the unread badge and a "New message" item on Home), and e-mailed to the importer's main and alternative e-mail when SMTP is set up. The officer is told whether the e-mail went out.
