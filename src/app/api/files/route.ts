@@ -6,7 +6,7 @@ import { ChatMessage } from '@/models/ChatMessage';
 import { readStored, safeRel, mimeOf } from '@/lib/files';
 
 // GET /api/files?p=<relative path>&dl=1
-// Officers may open any stored file; an importer only files on its own licences, submissions and chats.
+// Officers may open any stored file; an importer only files on its own licences (documents, letters, adjudication), submissions and chats.
 export async function GET(req: Request) {
   const s = await getSession();
   if (!s) return Response.json({ error: 'Unauthorised' }, { status: 401 });
@@ -15,7 +15,9 @@ export async function GET(req: Request) {
   if (!rel) return Response.json({ error: 'Bad path' }, { status: 400 });
   if (s.role === 'importer') {
     await connectDB();
-    const own = (await Licence.exists({ iec: s.iec, 'attachments.path': rel })) ||
+    // licence documents, plus the alerts, notices and adjudication papers the EODC cell issued on the licence
+    const own = (await Licence.exists({ iec: s.iec, $or: [{ 'attachments.path': rel }, { 'letters.path': rel },
+      { 'adjudication.scn.path': rel }, { 'adjudication.ph.path': rel }, { 'adjudication.oio.path': rel }] })) ||
       (await Submission.exists({ iec: s.iec, $or: [{ filePath: rel }, { 'reply.filePath': rel }] })) ||
       (await ChatMessage.exists({ iec: s.iec, 'file.path': rel }));
     if (!own) return Response.json({ error: 'Not found' }, { status: 404 });

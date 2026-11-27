@@ -27,7 +27,7 @@ export default async function MyMessages() {
         columns={[{ label: 'Licence' }, { label: 'Scheme' }, { label: 'Last message' }, { label: 'When' }, { label: 'Unread', align: 'r' }]}
         rows={threads.map((t) => ({
           key: t._id,
-          cells: [<Link key="l" href={`/importer/licence/${t._id}#chat`}>{t._id}</Link>, lic[t._id]?.scheme, snippet(t.last), fmtTs(t.last.createdAt), t.unread ? <span key="u" className="count" style={{ marginLeft: 0 }}>{t.unread}</span> : '–'],
+          cells: [<Link key="l" href={`/importer/licence/${t._id}?tab=chat#chat`}>{t._id}</Link>, lic[t._id]?.scheme, snippet(t.last), fmtTs(t.last.createdAt), t.unread ? <span key="u" className="count" style={{ marginLeft: 0 }}>{t.unread}</span> : '–'],
           sort: [t._id, lic[t._id]?.scheme, snippet(t.last), time(t.last.createdAt), t.unread || null],
           cellClass: ['link'],
         }))}

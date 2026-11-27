@@ -23,7 +23,7 @@ export default async function ImporterHome() {
   const QTYPE: Record<string, string> = { IC: 'installation certificate', EODC: 'EODC', DL: 'DL reply', MS: 'document' };
   const items: { text: string; href: string }[] = [
     ...ics.map((l: any) => ({ text: `Installation certificate due by ${fmtDate(l.icDueOn)} · EPCG ${l.licenceNo}`, href: `/importer/licence/${l.licenceNo}/submit/ic` })),
-    ...chats.map((c: any) => ({ text: `${c.n === 1 ? 'New message' : `${c.n} new messages`} from the EODC cell · ${chatLic.find((l) => l.licenceNo === c._id)?.scheme ?? ''} ${c._id}`, href: `/importer/licence/${c._id}#chat` })),
+    ...chats.map((c: any) => ({ text: `${c.n === 1 ? 'New message' : `${c.n} new messages`} from the EODC cell · ${chatLic.find((l) => l.licenceNo === c._id)?.scheme ?? ''} ${c._id}`, href: `/importer/licence/${c._id}?tab=chat#chat` })),
     ...queries.map((q: any) => ({ text: `Query raised on your ${QTYPE[q.type] || q.type} · ${schemeOf(q.licenceNo)} ${q.licenceNo} · reply by ${fmtDate(q.query?.replyBy)}`, href: '/importer/submissions' })),
   ];
   return (
