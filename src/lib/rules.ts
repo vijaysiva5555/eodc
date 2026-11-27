@@ -56,12 +56,15 @@ export const importerStatusWarn = (l: any) => ['ic_pending', 'query_raised', 'de
 export async function refreshStages() {
   const now = new Date();
   const dayAgo = new Date(+now - 864e5);
-  // Installation certificate applies to EPCG only; a new DEEC/AA licence goes straight to EO running.
-  await Licence.updateMany({ status: 'active', stage: 'new', scheme: 'EPCG', createdAt: { $lt: dayAgo } }, { stage: 'ic_pending' });
-  await Licence.updateMany({ status: 'active', stage: 'new', scheme: 'DEEC', createdAt: { $lt: dayAgo } }, { stage: 'eo_running' });
-  await Licence.updateMany(
-    { status: 'active', stage: { $in: ['new', 'ic_pending', 'ic_received', 'eo_running'] }, eoEndsOn: { $lt: now } },
-    { stage: 'defaulter' });
+  // One ordered bulk write: a single round trip to the database, and the updates still run in this order.
+  await Licence.bulkWrite([
+    // Installation certificate applies to EPCG only; a new DEEC/AA licence goes straight to EO running.
+    { updateMany: { filter: { status: 'active', stage: 'new', scheme: 'EPCG', createdAt: { $lt: dayAgo } }, update: { stage: 'ic_pending' } } },
+    { updateMany: { filter: { status: 'active', stage: 'new', scheme: 'DEEC', createdAt: { $lt: dayAgo } }, update: { stage: 'eo_running' } } },
+    { updateMany: {
+      filter: { status: 'active', stage: { $in: ['new', 'ic_pending', 'ic_received', 'eo_running'] }, eoEndsOn: { $lt: now } },
+      update: { stage: 'defaulter' } } },
+  ], { ordered: true });
 }
 
 // "Action taken" column on the alerts screen

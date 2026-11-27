@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import LogoutButton from './LogoutButton';
 import type { Session } from '@/lib/session';
 import { ChatMessage } from '@/models/ChatMessage';
@@ -10,10 +11,15 @@ async function unreadCount(s: Session) {
   } catch { return 0; }
 }
 
-export default async function Shell({ s, children }: { s: Session; children: React.ReactNode }) {
-  const officer = s.role === 'officer';
+// Streamed in after the page: the count no longer holds up the rest of the page.
+async function UnreadBadge({ s }: { s: Session }) {
   const unread = await unreadCount(s);
-  const messages = <Link href={officer ? '/officer/messages' : '/importer/messages'} style={{ marginLeft: 0 }}>Messages{unread > 0 && <span className="count" aria-label={`${unread} unread`}>{unread}</span>}</Link>;
+  return unread > 0 ? <span className="count" aria-label={`${unread} unread`}>{unread}</span> : null;
+}
+
+export default function Shell({ s, children }: { s: Session; children: React.ReactNode }) {
+  const officer = s.role === 'officer';
+  const messages = <Link href={officer ? '/officer/messages' : '/importer/messages'} style={{ marginLeft: 0 }}>Messages<Suspense fallback={null}><UnreadBadge s={s} /></Suspense></Link>;
   return (
     <div className={`page ${s.role}`}>
       <div className="frame">

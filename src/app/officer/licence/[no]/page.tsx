@@ -42,12 +42,15 @@ export default async function LicencePage({ params, searchParams }: { params: { 
   const s = await needOfficer();
   const l: any = await Licence.findOne({ licenceNo: params.no }).lean();
   if (!l) notFound();
-  const imp: any = await Importer.findOne({ iec: l.iec }).lean();
-  const subs: any[] = await Submission.find({ licenceNo: l.licenceNo }).sort({ createdAt: 1 }).lean();
-  const unread = await ChatMessage.countDocuments({ licenceNo: l.licenceNo, from: 'importer', readAt: null });
   const tab = GROUPS.flatMap((g) => g.tabs.map((t) => t[0] as string)).includes(searchParams.tab || '') ? searchParams.tab! : 'details';
+  // Independent lookups: run them together instead of one after another.
+  const [imp, subs, unread, bgOcr]: [any, any[], number, Awaited<ReturnType<typeof bgContactFromPdf>>] = await Promise.all([
+    Importer.findOne({ iec: l.iec }).lean(),
+    Submission.find({ licenceNo: l.licenceNo }).sort({ createdAt: 1 }).lean(),
+    ChatMessage.countDocuments({ licenceNo: l.licenceNo, from: 'importer', readAt: null }),
+    tab === 'bond' || tab === 'bg' ? bgContactFromPdf(l) : Promise.resolve({}),
+  ]);
   const no = l.licenceNo; const adj = l.adjudication || {};
-  const bgOcr = tab === 'bond' || tab === 'bg' ? await bgContactFromPdf(l) : {};
   const badge = l.status === 'closed' ? { t: `Closed · ${fmtDate(l.closedOn)}`, c: 'dark' }
     : l.stage === 'defaulter' ? { t: `Defaulter · EO ended ${fmtDate(l.eoEndsOn)}`, c: 'warn' }
     : l.stage === 'adjudication' ? { t: adj.concluded ? 'Adjudication · concluded' : adj.scn?.no ? 'Adjudication · awaiting OIO' : 'Adjudication', c: 'warn' }

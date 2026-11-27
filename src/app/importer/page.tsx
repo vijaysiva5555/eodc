@@ -15,8 +15,10 @@ export default async function ImporterHome() {
     ChatMessage.aggregate([{ $match: { iec: s.iec, from: 'officer', readAt: null } }, { $group: { _id: '$licenceNo', n: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
   ]);
   const n = (sc: string, st: string) => agg.find((a: any) => a._id.scheme === sc && a._id.status === st)?.n ?? 0;
-  const chatLic: any[] = chats.length ? await Licence.find({ iec: s.iec, licenceNo: { $in: chats.map((c: any) => c._id) } }).select('licenceNo scheme').lean() : [];
-  const qLic: any[] = queries.length ? await Licence.find({ iec: s.iec, licenceNo: { $in: queries.map((q: any) => q.licenceNo) } }).select('licenceNo scheme').lean() : [];
+  const [chatLic, qLic]: any[][] = await Promise.all([
+    chats.length ? Licence.find({ iec: s.iec, licenceNo: { $in: chats.map((c: any) => c._id) } }).select('licenceNo scheme').lean() : [],
+    queries.length ? Licence.find({ iec: s.iec, licenceNo: { $in: queries.map((q: any) => q.licenceNo) } }).select('licenceNo scheme').lean() : [],
+  ]);
   const schemeOf = (no: string) => qLic.find((l) => l.licenceNo === no)?.scheme ?? '';
   const QTYPE: Record<string, string> = { IC: 'installation certificate', EODC: 'EODC', DL: 'DL reply', MS: 'document' };
   const items: { text: string; href: string }[] = [
