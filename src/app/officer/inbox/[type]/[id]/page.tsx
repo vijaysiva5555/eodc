@@ -9,7 +9,7 @@ import { fmtDay, fmtDate, INBOX_SLUG, SUB_TYPE, SUB_STATUS } from '@/lib/format'
 
 const DETAIL: Record<string, [string, string][]> = {
   IC: [['certifiedBy', 'Certified by'], ['certDate', 'Certificate date']], EODC: [['eodcNo', 'EODC no.'], ['eodcDate', 'EODC date']],
-  DL: [['dlRef', 'DL no.'], ['dlDate', 'DL date'], ['remarks', 'Remarks']], MS: [['subject', 'Subject'], ['remarks', 'Remarks']],
+  DL: [['dlRef', 'DL no.'], ['dlDate', 'DL date'], ['remarks', 'Remarks']], MS: [['docDate', 'Date'], ['notes', 'Notes'], ['subject', 'Subject'], ['remarks', 'Remarks']], // subject/remarks: older submissions
 };
 const isDate = (k: string) => /Date$/.test(k);
 

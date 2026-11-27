@@ -125,7 +125,7 @@ async function add() {
       Object.assign(doc, { closedOn: d(x.closed.on), closedBy: x.closed.by, closingAckNo: a });
     }
     if (x.no === '0310046101')
-      await sub({ ackNo: await ack('MS'), type: 'MS', details: { subject: 'Request to add an export port (Hazira) to the authorisation' }, fileName: 'letter_port.pdf', createdAt: d('2026-09-04T07:00:00Z'),
+      await sub({ ackNo: await ack('MS'), type: 'MS', details: { docDate: '2026-09-03', notes: 'Request to add an export port (Hazira) to the authorisation' }, fileName: 'letter_port.pdf', createdAt: d('2026-09-04T07:00:00Z'),
         status: 'action_over', assignedTo: 'siyer', action: { by: 'S. Iyer, DA', on: d('2026-09-09'), remarks: 'Noted; DGFT amendment copy placed on file', eOfficeRef: `MS/2026/${x.no.slice(-3)}` } });
 
     const valid = new Licence(doc).toObject(); // casts and checks against the schema

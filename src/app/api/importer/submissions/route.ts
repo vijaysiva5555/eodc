@@ -50,6 +50,7 @@ export async function POST(req: Request) {
     if (type === 'IC' && (!details.certifiedBy || !details.certDate)) throw new UserError('Certified by and certificate date are required');
     if (type === 'EODC' && (!details.eodcNo || !details.eodcDate)) throw new UserError('EODC number and date are required');
     if (type === 'DL' && !details.dlRef) throw new UserError('Deficiency letter reference is required');
+    if (type === 'MS' && !details.docDate) throw new UserError('Date is required');
 
     const file = fd.get('file') as File;
     const ackNo = await nextAckNo(type as SubType);

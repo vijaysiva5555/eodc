@@ -14,7 +14,7 @@ const CONFIG: Record<string, { title: string; fields: Field[]; fileLabel: string
     { key: 'dlRef', label: 'Deficiency letter no.', required: true }, { key: 'dlDate', label: 'Deficiency letter date', type: 'date' },
     { key: 'remarks', label: 'Remarks', type: 'textarea' }] },
   ms: { title: 'Other document', fileLabel: 'Upload document', fields: [
-    { key: 'subject', label: 'Subject', required: true }, { key: 'remarks', label: 'Remarks', type: 'textarea' }] },
+    { key: 'docDate', label: 'Date', type: 'date', required: true }, { key: 'notes', label: 'Notes', type: 'textarea' }] },
 };
 const TYPE = { ic: 'IC', eodc: 'EODC', dl: 'DL', ms: 'MS' } as const;
 

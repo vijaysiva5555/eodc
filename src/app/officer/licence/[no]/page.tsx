@@ -7,6 +7,7 @@ import DataTable from '@/components/DataTable';
 import ChatPanel from '@/components/ChatPanel';
 import { ChatMessage } from '@/models/ChatMessage';
 import { time, type SortVal } from '@/lib/sort';
+import { msCell } from '@/lib/msdoc';
 import { needOfficer } from '@/lib/guard';
 import { Licence } from '@/models/Licence';
 import { Importer } from '@/models/Importer';
@@ -129,7 +130,7 @@ export default async function LicencePage({ params, searchParams }: { params: { 
         <h3 style={{ fontFamily: 'inherit', fontSize: '1.1rem' }}>Replies to deficiency letters</h3>
         {subTable('DL', dlCols, (x) => [`${x.details?.dlRef || ''} ${x.details?.dlDate ? `· ${fmtDate(x.details.dlDate)}` : ''}`, x.details?.dlRef])}
         <h3 style={{ fontFamily: 'inherit', fontSize: '1.1rem', marginTop: 18 }}>Other documents</h3>
-        {subTable('MS', ['Ack no.', 'Subject', 'Submitted', 'Status'], (x) => [x.details?.subject, x.details?.subject])}</>}
+        {subTable('MS', ['Ack no.', 'Date · notes', 'Submitted', 'Status'], msCell)}</>}
 
       {(tab === 'alerts' || tab === 'notice') && <>
         <div className="grid2">
@@ -138,6 +139,7 @@ export default async function LicencePage({ params, searchParams }: { params: { 
               <div className="row end" style={{ marginTop: 0 }}><h3 style={{ fontFamily: 'inherit' }}>{kind === 'alert' ? 'Alerts' : 'Simple notices'}</h3>
                 <FormPanel url={`/api/officer/licences/${no}/letters`} label="+ Upload" hidden={{ kind }} file="Letter" fields={[{ name: 'title', label: 'Title', required: true }, { name: 'letterNo', label: 'Letter no.', required: kind === 'notice' }, { name: 'date', label: 'Date', type: 'date', required: true }]} /></div>
               {l.letters.filter((x: any) => x.kind === kind).map((x: any, i: number) => <div key={i} style={{ borderTop: '1px solid #e1dccd', padding: '10px 0' }}><b>{x.title}</b>
+                {x.body && <div style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>{x.body}</div>}
                 <div className="note">{kind === 'notice' && <>No. {x.letterNo || '[__]'} · </>}{fmtDate(x.date)} · {x.uploadedBy} · {x.path ? <a href={file(x.path)} target="_blank">{kind === 'alert' ? 'Alert' : 'Notice'}.pdf</a> : 'system-generated'}</div></div>)}
               {!l.letters.some((x: any) => x.kind === kind) && <p className="note">None yet.</p>}
             </div>))}

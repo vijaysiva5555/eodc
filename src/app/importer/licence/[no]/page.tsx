@@ -10,6 +10,7 @@ import { Submission } from '@/models/Submission';
 import { ChatMessage } from '@/models/ChatMessage';
 import { fmtDate, fmtDay, rs, SUB_STATUS } from '@/lib/format';
 import { time, type SortVal } from '@/lib/sort';
+import { msCell } from '@/lib/msdoc';
 import { importerStatus, importerStatusWarn } from '@/lib/rules';
 
 // The importer sees the same tabs as the officer licence page, read-only: no edit forms, uploads or actions.
@@ -61,7 +62,7 @@ export default async function ImporterLicence({ params, searchParams }: { params
       <div className="hdr"><h2>{l.scheme} licence {no}</h2><span className={`badge ${importerStatusWarn(l) ? 'warn' : closed ? 'dark' : ''}`}>{badge}</span></div>
 
       {closed ? <p className="note">This licence is closed. No further documents can be submitted.</p>
-        : <div className="actions" style={{ marginBottom: 14, alignItems: 'center' }}><span className="note" style={{ margin: 0 }}>Submit:</span>
+        : <div className="submitbar"><span className="note">Submit:</span>
           {epcg && <Link className="btn" href={`${base}/ic`}>Installation certificate</Link>}
           <Link className="btn" href={`${base}/eodc`}>EODC</Link>
           <Link className="btn" href={`${base}/dl`}>Deficiency letter</Link>
@@ -127,13 +128,14 @@ export default async function ImporterLicence({ params, searchParams }: { params
         {subTable('DL', ['Ack no.', 'Reference', 'Submitted', 'Status'], (x) => [`${x.details?.dlRef || ''} ${x.details?.dlDate ? `· ${fmtDate(x.details.dlDate)}` : ''}`, x.details?.dlRef])}
         <h3 style={{ ...h3, marginTop: 18 }}>Other documents</h3>
         {queries('MS')}
-        {subTable('MS', ['Ack no.', 'Subject', 'Submitted', 'Status'], (x) => [x.details?.subject, x.details?.subject])}</>}
+        {subTable('MS', ['Ack no.', 'Date · notes', 'Submitted', 'Status'], msCell)}</>}
 
       {tab === 'letters' && <div className="grid2">
         {(['alert', 'notice'] as const).map((kind) => {
           const list = (l.letters || []).filter((x: any) => x.kind === kind);
           return <div className="card" key={kind}><h3 style={{ fontFamily: 'inherit' }}>{kind === 'alert' ? 'Alerts' : 'Simple notices'}</h3>
             {list.map((x: any, i: number) => <div key={i} style={{ borderTop: '1px solid #e1dccd', padding: '10px 0' }}><b>{x.title}</b>
+              {x.body && <div style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>{x.body}</div>}
               <div className="note">{x.letterNo && <>No. {x.letterNo} · </>}{fmtDate(x.date)}{x.path && <> · <a href={file(x.path)} target="_blank">{kind === 'alert' ? 'Alert' : 'Notice'}.pdf</a></>}</div></div>)}
             {!list.length && <p className="note">None yet.</p>}</div>;
         })}
