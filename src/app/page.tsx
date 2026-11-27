@@ -32,7 +32,7 @@ export default function Login() {
         </div>
         {tab === 'importer' ? (
           <form onSubmit={run(async () => {
-            if (!sent) { const j = await post('/api/auth/importer/request-otp', { iec }); setSent(j.message + (j.devOtp ? ` (dev OTP: ${j.devOtp})` : '')); }
+            if (!sent) { const j = await post('/api/auth/importer/request-otp', { iec }); setSent(j.message + (j.demoOtp ? ` (demo OTP: ${j.demoOtp})` : j.devOtp ? ` (dev OTP: ${j.devOtp})` : '')); }
             else { const j = await post('/api/auth/importer/verify', { iec, otp }); location.href = j.redirect; }
           })}>
             <label>IEC<input value={iec} onChange={(e) => setIec(e.target.value.toUpperCase())} maxLength={10} required readOnly={!!sent} /></label>
@@ -40,7 +40,7 @@ export default function Login() {
             <button style={{ width: '100%', marginTop: 12 }}>{sent ? 'Verify and log in' : 'Send OTP'}</button>
             {sent && <div className="row end" style={{ marginTop: 8 }}>
               <button type="button" className="ghost small" onClick={() => { setSent(null); setOtp(''); setErr(''); }}>Change IEC</button>
-              <button type="button" className="ghost small" onClick={run(async () => { const j = await post('/api/auth/importer/request-otp', { iec }); setOtp(''); setSent(j.message + (j.devOtp ? ` (dev OTP: ${j.devOtp})` : '')); })}>Resend OTP</button>
+              <button type="button" className="ghost small" onClick={run(async () => { const j = await post('/api/auth/importer/request-otp', { iec }); setOtp(''); setSent(j.message + (j.demoOtp ? ` (demo OTP: ${j.demoOtp})` : j.devOtp ? ` (dev OTP: ${j.devOtp})` : '')); })}>Resend OTP</button>
             </div>}
             <p className="note">First time? <a href="/register">Register</a> with your IEC and the e-Bond contact details.</p>
           </form>

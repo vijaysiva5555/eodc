@@ -11,6 +11,7 @@ npm run dev
 ```
 Logins (dev):
 - Importer: IEC `ABCDE1234F`; the OTP is printed in the server log and shown on the login page when NODE_ENV is not production.
+- Demo login: set `DEMO_OTP=123456` (any 6 digits) and the IECs in `DEMO_IECS` (default `ABCDE1234F`) always get that OTP, in production too. It is shown on the login page after Send OTP. Other importers still get a random OTP. Unset it when the demo is over.
 - Importer registration test: `PQRST6789K`, e-mail `info@meerapharma.in`, mobile `9800000001`.
 - Officer: `rsharma` / `Officer@123` (admin; also `akhan`, `pnair`, `siyer`).
 - Super admin (seeded): `superadmin` / `Officer@123`. On an existing database run `npm run create-superadmin` instead (see Roles).
