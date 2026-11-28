@@ -62,7 +62,7 @@ Every uploaded PDF (licence, e-Bond, e-BG, party submissions and replies, alert/
 
 ## Before production
 - Rotate the MongoDB root password; create an app user limited to the `eodc` database; restrict network access.
-- Replace the OTP stub (`src/lib/otp.ts`) with a real SMS/e-mail gateway. E-mail (`src/lib/notify.ts`) is sent over SMTP once `SMTP_HOST` and the other SMTP settings in `.env.example` are set.
+- Replace the OTP stub (`src/lib/otp.ts`) with a real SMS/e-mail gateway. E-mail (`src/lib/notify.ts`) is sent once `EMAIL_USER` and `EMAIL_PASS` (Gmail address and Google app password) or the `SMTP_*` settings in `.env.example` are set.
 - Uploads are in S3 (see File storage). Add an S3 lifecycle rule that deletes `<prefix>/tmp/` objects after 1 day: they are OCR uploads that were never saved.
 - Add rate limiting on login; set a strong SESSION_SECRET.
 - User management: temporary password shown once, forced change at first login; edit designation, deactivate (immediate), reset password, unlock. Five wrong passwords lock an account for 15 minutes. Users are never deleted.
